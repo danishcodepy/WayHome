@@ -2,7 +2,7 @@
 
 ## Objective
 
-Bring the WayHome project to a fully verified state against the Online Real Estate Management System #10 requirements while preserving existing working functionality and the student-housing innovation.
+Bring the WayHome project to a fully verified state against the Online Real Estate Management System #10 requirements while preserving existing working functionality and student-housing innovation.
 
 The immediate goal is NOT to add random features. The goal is to inspect, implement missing requirements, verify role separation, test the full application, and document the final state.
 
