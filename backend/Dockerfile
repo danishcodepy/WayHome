@@ -17,4 +17,4 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 
 # Railway injects PORT env variable; Spring Boot reads server.port from it
-ENTRYPOINT ["java", "-Dserver.port=${PORT:-8080}", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
