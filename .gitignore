@@ -7,6 +7,10 @@ dist/
 # ── Environment / Secrets (never commit real secrets) ──────────────────────
 .env
 .env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 !.env.example
 *.secret
 *.pem
@@ -14,6 +18,11 @@ dist/
 *.p12
 *.jks
 *.pfx
+application-local.properties
+application-secret.properties
+application-prod.properties
+credentials.json
+secrets/
 
 # ── Backend build artifacts ─────────────────────────────────────────────────
 backend/target/
@@ -27,6 +36,7 @@ backend/target/
 .vscode/
 *.suo
 *.user
+*.code-workspace
 
 # ── OS junk ────────────────────────────────────────────────────────────────
 .DS_Store

@@ -44,5 +44,10 @@ public class User {
     private String status = "Active";
 
     @Builder.Default
+    @JsonIgnore
+    @Column(name = "token_version", nullable = false, columnDefinition = "BIGINT NOT NULL DEFAULT 0")
+    private long tokenVersion = 0;
+
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 }

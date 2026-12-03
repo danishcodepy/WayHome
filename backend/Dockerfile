@@ -16,5 +16,5 @@ COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
 
-# Railway injects PORT env variable; Spring Boot reads server.port from it
+# Render provides PORT; Spring Boot reads server.port from this environment variable.
 ENTRYPOINT ["java", "-jar", "app.jar"]

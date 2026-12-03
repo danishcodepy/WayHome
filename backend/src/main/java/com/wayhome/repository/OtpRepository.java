@@ -30,4 +30,18 @@ public interface OtpRepository extends JpaRepository<OtpVerification, Long> {
     /** Latest OTP (any state) to enforce resend cooldown. */
     Optional<OtpVerification> findTopByEmailAndPurposeAndCreatedAtAfterOrderByCreatedAtDesc(
             String email, String purpose, Instant after);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE OtpVerification o SET o.attempts = o.attempts + 1 "
+            + "WHERE o.id = :id AND o.used = false AND o.expiresAt > :now AND o.attempts < :maxAttempts")
+    int incrementAttemptsIfAllowed(@Param("id") Long id,
+                                   @Param("maxAttempts") int maxAttempts,
+                                   @Param("now") Instant now);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE OtpVerification o SET o.used = true "
+            + "WHERE o.id = :id AND o.used = false AND o.expiresAt > :now AND o.attempts < :maxAttempts")
+    int consumeIfAllowed(@Param("id") Long id,
+                         @Param("maxAttempts") int maxAttempts,
+                         @Param("now") Instant now);
 }

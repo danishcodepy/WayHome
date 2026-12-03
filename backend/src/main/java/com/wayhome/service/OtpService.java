@@ -223,10 +223,12 @@ public class OtpService {
 
         // 5. Compare hashes using BCrypt (constant-time)
         if (!passwordEncoder.matches(otp, record.getOtpHash())) {
-            record.setAttempts(record.getAttempts() + 1);
-            otpRepository.saveAndFlush(record);
-
-            int remaining = MAX_ATTEMPTS - record.getAttempts();
+            int updated = otpRepository.incrementAttemptsIfAllowed(record.getId(), MAX_ATTEMPTS, Instant.now());
+            if (updated == 0) {
+                throw new IllegalArgumentException("OTP is invalid, expired, used, or locked. Please request a new OTP.");
+            }
+            int attempts = otpRepository.findById(record.getId()).orElseThrow().getAttempts();
+            int remaining = MAX_ATTEMPTS - attempts;
             if (remaining <= 0) {
                 throw new IllegalArgumentException(
                         "Too many failed attempts. Please request a new OTP.");
@@ -234,9 +236,10 @@ public class OtpService {
             throw new IllegalArgumentException("Invalid OTP. " + remaining + " attempt(s) remaining.");
         }
 
-        // 6. OTP is correct — mark as used to prevent replay
-        record.setUsed(true);
-        otpRepository.save(record);
+        // Consume atomically so concurrent verification requests cannot reuse the OTP.
+        if (otpRepository.consumeIfAllowed(record.getId(), MAX_ATTEMPTS, Instant.now()) == 0) {
+            throw new IllegalArgumentException("OTP is invalid, expired, used, or locked. Please request a new OTP.");
+        }
 
         // 7. Load user and generate the SAME JWT as normal login
         User user = userRepository.findByEmail(email)
@@ -248,7 +251,7 @@ public class OtpService {
 
         log.info("OTP login successful for {}", maskEmail(email));
 
-        String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name(), user.getTokenVersion());
 
         return AuthResponse.builder()
                 .token(token)
@@ -292,18 +295,21 @@ public class OtpService {
         }
 
         if (!passwordEncoder.matches(otp.trim(), record.getOtpHash())) {
-            record.setAttempts(record.getAttempts() + 1);
-            otpRepository.saveAndFlush(record);
-
-            int remaining = MAX_ATTEMPTS - record.getAttempts();
+            int updated = otpRepository.incrementAttemptsIfAllowed(record.getId(), MAX_ATTEMPTS, Instant.now());
+            if (updated == 0) {
+                throw new IllegalArgumentException("Verification code is invalid, expired, used, or locked. Please request a new code.");
+            }
+            int attempts = otpRepository.findById(record.getId()).orElseThrow().getAttempts();
+            int remaining = MAX_ATTEMPTS - attempts;
             if (remaining <= 0) {
                 throw new IllegalArgumentException("Too many failed attempts. Please request a new code.");
             }
             throw new IllegalArgumentException("Invalid verification code. " + remaining + " attempt(s) remaining.");
         }
 
-        record.setUsed(true);
-        otpRepository.save(record);
+        if (otpRepository.consumeIfAllowed(record.getId(), MAX_ATTEMPTS, Instant.now()) == 0) {
+            throw new IllegalArgumentException("Verification code is invalid, expired, used, or locked. Please request a new code.");
+        }
         log.info("Registration OTP verified successfully for {}", maskEmail(email));
     }
 

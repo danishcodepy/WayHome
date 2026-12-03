@@ -22,13 +22,19 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long expirationMs;
 
-    /** Fail fast if the JWT secret is too short to be cryptographically safe. */
+    /** Fail fast if the JWT secret is missing, insecure, or too short. */
     @PostConstruct
     public void validateSecret() {
-        if (secret == null || secret.length() < 32) {
+        if (secret == null || secret.trim().length() < 32) {
             throw new IllegalStateException(
-                "jwt.secret must be at least 32 characters long. " +
-                "Generate a strong secret with: openssl rand -hex 64"
+                "jwt.secret must be configured and at least 32 characters long. " +
+                "Generate a cryptographically strong secret with: openssl rand -hex 64"
+            );
+        }
+        String trimmed = secret.trim();
+        if (trimmed.contains("WayHome_LOCAL_ONLY") || trimmed.contains("CHANGE_ME") || trimmed.contains("1234567890")) {
+            throw new IllegalStateException(
+                "Insecure fallback or placeholder JWT secret detected. Please provide a production-grade secret."
             );
         }
     }
@@ -39,9 +45,14 @@ public class JwtUtil {
 
     /** Builds a signed token carrying the user email (subject) and role claim. */
     public String generateToken(String email, String role) {
+        return generateToken(email, role, 0);
+    }
+
+    /** Builds a signed token with the user's current session generation. */
+    public String generateToken(String email, String role, long tokenVersion) {
         return Jwts.builder()
                 .subject(email)
-                .claims(Map.of("role", role))
+                .claims(Map.of("role", role, "tokenVersion", tokenVersion))
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(key())
@@ -63,6 +74,11 @@ public class JwtUtil {
     public String extractRole(String token) {
         Object role = parseClaims(token).get("role");
         return role == null ? null : role.toString();
+    }
+
+    public long extractTokenVersion(String token) {
+        Object version = parseClaims(token).get("tokenVersion");
+        return version instanceof Number number ? number.longValue() : 0;
     }
 
     /** Validates signature + expiry; returns false on any parse failure. */

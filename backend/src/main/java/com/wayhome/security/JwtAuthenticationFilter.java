@@ -37,7 +37,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 // Load the current user and derive the role from the database rather than trusting a stale token claim.
                 User user = userRepository.findByEmail(email).orElse(null);
-                if (user != null && !"Blocked".equalsIgnoreCase(user.getStatus())) {
+                if (user != null
+                        && !"Blocked".equalsIgnoreCase(user.getStatus())
+                        && jwtUtil.extractTokenVersion(token) == user.getTokenVersion()) {
                     List<SimpleGrantedAuthority> authorities =
                             List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
                     UsernamePasswordAuthenticationToken auth =
