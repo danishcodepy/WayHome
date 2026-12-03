@@ -9,11 +9,13 @@ const entities = [
     fields: [
       { name: 'id', type: 'PK' },
       { name: 'name', type: '' },
-      { name: 'email', type: '' },
+      { name: 'email', type: 'UK' },
       { name: 'phone', type: '' },
       { name: 'password', type: '' },
       { name: 'role', type: '' },
       { name: 'status', type: '' },
+      { name: 'token_version', type: '' },
+      { name: 'created_at', type: '' },
     ],
   },
   {
@@ -23,8 +25,41 @@ const entities = [
       { name: 'title', type: '' },
       { name: 'type', type: '' },
       { name: 'city', type: '' },
-      { name: 'rent', type: '' },
+      { name: 'state', type: '' },
+      { name: 'pin', type: '' },
+      { name: 'location', type: '' },
+      { name: 'rent_monthly', type: '' },
+      { name: 'sale_price', type: '' },
+      { name: 'listing_for', type: '' },
+      { name: 'bedrooms', type: '' },
+      { name: 'bathrooms', type: '' },
+      { name: 'area_sqft', type: '' },
+      { name: 'furnishing', type: '' },
+      { name: 'deposit', type: '' },
+      { name: 'maintenance', type: '' },
+      { name: 'image_url', type: '' },
+      { name: 'latitude', type: '' },
+      { name: 'longitude', type: '' },
+      { name: 'description', type: '' },
+      { name: 'status', type: '' },
+      { name: 'verified', type: '' },
+      { name: 'rejection_reason', type: '' },
       { name: 'owner_id → USER', type: 'FK' },
+    ],
+  },
+  {
+    name: 'PROPERTY_FACILITY',
+    fields: [
+      { name: 'property_id → PROPERTY', type: 'PK, FK' },
+      { name: 'facility', type: 'PK' },
+    ],
+  },
+  {
+    name: 'PROPERTY_CUSTOM_FIELD',
+    fields: [
+      { name: 'property_id → PROPERTY', type: 'PK, FK' },
+      { name: 'field_name', type: 'PK' },
+      { name: 'field_value', type: '' },
     ],
   },
   {
@@ -32,7 +67,7 @@ const entities = [
     fields: [
       { name: 'id', type: 'PK' },
       { name: 'property_id → PROPERTY', type: 'FK' },
-      { name: 'url', type: '' },
+      { name: 'image_url', type: '' },
     ],
   },
   {
@@ -42,6 +77,8 @@ const entities = [
       { name: 'name', type: '' },
       { name: 'city', type: '' },
       { name: 'state', type: '' },
+      { name: 'latitude', type: '' },
+      { name: 'longitude', type: '' },
     ],
   },
   {
@@ -50,10 +87,24 @@ const entities = [
       { name: 'id', type: 'PK' },
       { name: 'name', type: '' },
       { name: 'type', type: '' },
-      { name: 'university_id → UNIVERSITY', type: 'FK' },
-      { name: 'distance', type: '' },
-      { name: 'rent', type: '' },
-      { name: 'owner', type: '' },
+      { name: 'university_id → UNIVERSITY (optional)', type: 'FK' },
+      { name: 'distance_km', type: '' },
+      { name: 'rent_monthly', type: '' },
+      { name: 'room_type', type: '' },
+      { name: 'furnishing', type: '' },
+      { name: 'image_url', type: '' },
+      { name: 'latitude', type: '' },
+      { name: 'longitude', type: '' },
+      { name: 'description', type: '' },
+      { name: 'rating', type: '' },
+      { name: 'review_count', type: '' },
+      { name: 'available_rooms', type: '' },
+      { name: 'wifi', type: '' },
+      { name: 'food', type: '' },
+      { name: 'laundry', type: '' },
+      { name: 'security', type: '' },
+      { name: 'owner_name', type: '' },
+      { name: 'owner_phone', type: '' },
     ],
   },
   {
@@ -63,17 +114,24 @@ const entities = [
       { name: 'property_id → PROPERTY', type: 'FK' },
       { name: 'tenant_id → USER', type: 'FK' },
       { name: 'status', type: '' },
+      { name: 'applicant_phone', type: '' },
+      { name: 'message', type: '' },
+      { name: 'move_in_date', type: '' },
+      { name: 'applied_at', type: '' },
     ],
   },
   {
     name: 'AGREEMENT',
     fields: [
       { name: 'id', type: 'PK' },
-      { name: 'application_id → APPLICATION', type: 'FK' },
+      { name: 'application_id → APPLICATION (unique, optional)', type: 'FK' },
       { name: 'property_id → PROPERTY', type: 'FK' },
       { name: 'tenant_id → USER', type: 'FK' },
-      { name: 'dates', type: '' },
-      { name: 'rent', type: '' },
+      { name: 'owner_id → USER', type: 'FK' },
+      { name: 'start_date', type: '' },
+      { name: 'end_date', type: '' },
+      { name: 'monthly_rent', type: '' },
+      { name: 'status', type: '' },
     ],
   },
   {
@@ -82,8 +140,10 @@ const entities = [
       { name: 'id', type: 'PK' },
       { name: 'sender_id → USER', type: 'FK' },
       { name: 'receiver_id → USER', type: 'FK' },
-      { name: 'property_id → PROPERTY', type: 'FK' },
+      { name: 'property_id → PROPERTY (optional)', type: 'FK' },
       { name: 'content', type: '' },
+      { name: 'sent_at', type: '' },
+      { name: 'is_read', type: '' },
     ],
   },
   {
@@ -92,7 +152,56 @@ const entities = [
       { name: 'id', type: 'PK' },
       { name: 'user_id → USER', type: 'FK' },
       { name: 'title', type: '' },
-      { name: 'read', type: '' },
+      { name: 'body', type: '' },
+      { name: 'is_read', type: '' },
+      { name: 'created_at', type: '' },
+    ],
+  },
+  {
+    name: 'SYSTEM_SETTING',
+    fields: [
+      { name: 'id', type: 'PK' },
+      { name: 'setting_key', type: 'UK' },
+      { name: 'setting_value', type: '' },
+      { name: 'description', type: '' },
+      { name: 'updated_at', type: '' },
+    ],
+  },
+  {
+    name: 'AUDIT_LOG',
+    fields: [
+      { name: 'id', type: 'PK' },
+      { name: 'actor_id (no FK)', type: '' },
+      { name: 'action', type: '' },
+      { name: 'entity_type', type: '' },
+      { name: 'entity_id', type: '' },
+      { name: 'details', type: '' },
+      { name: 'timestamp', type: '' },
+      { name: 'ip_address', type: '' },
+    ],
+  },
+  {
+    name: 'OTP_VERIFICATION',
+    fields: [
+      { name: 'id', type: 'PK' },
+      { name: 'email (no FK)', type: '' },
+      { name: 'otp_hash', type: '' },
+      { name: 'created_at', type: '' },
+      { name: 'expires_at', type: '' },
+      { name: 'attempts', type: '' },
+      { name: 'used', type: '' },
+      { name: 'purpose', type: '' },
+    ],
+  },
+  {
+    name: 'PASSWORD_RESET_TOKEN',
+    fields: [
+      { name: 'id', type: 'PK' },
+      { name: 'email (no FK)', type: '' },
+      { name: 'token_hash', type: 'UK' },
+      { name: 'created_at', type: '' },
+      { name: 'expires_at', type: '' },
+      { name: 'used', type: '' },
     ],
   },
 ];
@@ -100,11 +209,18 @@ const entities = [
 const relationships = [
   'USER 1—N PROPERTY (a manager owns many properties)',
   'PROPERTY 1—N PROPERTY_IMAGE',
-  'UNIVERSITY 1—N STUDENT_ACCOMMODATION',
-  'USER 1—N APPLICATION (as tenant)',
+  'PROPERTY 1—N PROPERTY_FACILITY',
+  'PROPERTY 1—N PROPERTY_CUSTOM_FIELD',
+  'UNIVERSITY 1—N STUDENT_ACCOMMODATION (optional university_id)',
+  'USER 1—N APPLICATION (tenant_id)',
   'PROPERTY 1—N APPLICATION',
-  'APPLICATION 1—1 AGREEMENT',
-  'USER N—N USER via MESSAGE (sender ↔ receiver)',
+  'APPLICATION 0..1—0..1 AGREEMENT (unique, nullable application_id)',
+  'PROPERTY 1—N AGREEMENT',
+  'USER 1—N AGREEMENT (tenant_id)',
+  'USER 1—N AGREEMENT (owner_id)',
+  'USER 1—N MESSAGE (sender_id)',
+  'USER 1—N MESSAGE (receiver_id)',
+  'PROPERTY 1—N MESSAGE (optional property_id)',
   'USER 1—N NOTIFICATION',
 ];
 
@@ -118,7 +234,8 @@ export default function ERDiagram() {
           <p className="text-slate-500 mt-2">Entities, keys and relationships in the WayHome MySQL schema.</p>
           <div className="mt-4 flex items-center justify-center gap-6 text-sm text-slate-600">
             <span className="flex items-center gap-1.5"><Key className="w-4 h-4 text-slate-800" /> Primary key (bold)</span>
-            <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4 text-blue-600" /> Foreign key (orange)</span>
+            <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4 text-blue-600" /> Foreign key</span>
+            <span className="flex items-center gap-1.5">UK&nbsp; Unique key</span>
           </div>
         </motion.div>
 
@@ -139,13 +256,15 @@ export default function ERDiagram() {
                   <li
                     key={f.name}
                     className={`flex items-center gap-2 text-sm font-mono px-3 py-1.5 rounded-lg ${
-                      f.type === 'PK' ? 'bg-slate-100 font-bold text-slate-900' :
-                      f.type === 'FK' ? 'bg-blue-50 text-blue-700' : 'text-slate-600'
+                      f.type.includes('PK') ? 'bg-slate-100 font-bold text-slate-900' :
+                      f.type.includes('FK') ? 'bg-blue-50 text-blue-700' :
+                      f.type === 'UK' ? 'bg-amber-50 text-amber-800' : 'text-slate-600'
                     }`}
                   >
-                    {f.type === 'PK' && <Key className="w-4 h-4 shrink-0" />}
-                    {f.type === 'FK' && <LinkIcon className="w-4 h-4 shrink-0" />}
-                    {f.name}
+                    {f.type.includes('PK') && <Key className="w-4 h-4 shrink-0" />}
+                    {f.type.includes('FK') && <LinkIcon className="w-4 h-4 shrink-0" />}
+                    <span className="break-all">{f.name}</span>
+                    {f.type === 'UK' && <span className="ml-auto text-xs font-sans">UK</span>}
                   </li>
                 ))}
               </ul>

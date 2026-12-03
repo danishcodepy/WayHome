@@ -8,15 +8,19 @@ The immediate goal is NOT to add random features. The goal is to inspect, implem
 
 ## Current Context
 
-The project uses:
-- Spring Boot backend
-- React/Vite frontend
-- MySQL persistence
-- JWT/Spring Security
+The project currently uses:
+- React 18, Vite, Tailwind CSS frontend hosted on Vercel
+- Java 17, Spring Boot 3.2.5 backend hosted on Render
+- TiDB Cloud Starter (MySQL 8.0 compatible) with JDBC, Spring Data JPA, and Hibernate
+- Spring Security and JWT
+- Brevo for email and OTP
+- Git and GitHub for version control
 - ADMIN
 - PROPERTY_MANAGER
 - TENANT
 - STUDENT
+
+Live services: https://wayhomelive.vercel.app/ and https://wayhome-64vd.onrender.com (API base: `/api`).
 
 Known project work has already included property management, agreements, tenant/rental-history work, audit logging, analytics/settings-related modules, map/recommendation functionality, and frontend role-specific workflows. These must be verified against the actual repository rather than assumed complete.
 
@@ -292,21 +296,9 @@ READY / NOT READY
 
 For every PARTIAL, FAIL, or SKIPPED item, provide the exact reason.
 
-## Progress
+## Progress / verification status
 
-- [x] Repository audit
-- [x] Requirement matrix verified
-- [x] Admin requirements verified
-- [x] Property Manager requirements verified
-- [x] Tenant requirements verified
-- [x] Student role separation verified
-- [x] Listing type-specific fields verified
-- [x] Custom field support verified
-- [x] Security tests completed
-- [x] Database persistence verified
-- [x] Frontend regression completed
-- [x] Final test suite completed
-- [x] Final report generated
+Previously recorded progress checklists and a completion summary were not re-run or independently verified during this documentation refresh, so they are not treated as current evidence. This review ran the automated checks listed in [README.md](README.md); it did not re-audit all 15 product requirements, exercise the live services, or verify production database persistence. Update this file's progress only when those checks are run and evidence is recorded.
 
 ## Important
 
@@ -323,18 +315,6 @@ If a non-negotiable engineering rule changes, update Rules.md.
 If the product scope changes, update PRD.md.
 
 
-## Final Verification Result
+## Final verification result
 
-The final functional verification reported:
-- PASS: 15/15 requirements
-- PARTIAL: 0/15
-- FAIL: 0/15
-- UNTESTED: 0
-- Backend Build: PASS
-- Frontend Build: PASS
-- Security: PASS
-- Database Persistence: PASS
-- Frontend Regression: PASS
-- Role Separation: PASS
-
-Final verdict: READY.
+No current end-to-end or production-readiness verdict is recorded here. See [README.md](README.md) for the actual test commands and results from the latest documentation review.
