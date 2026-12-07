@@ -1,4 +1,4 @@
-<p align="center">
+  <p align="center">
  <img src="docs/assets/home-page.png" alt="WayHome home page" width="700">
 </p>
 
